@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Video Script — Tower of Hanoi (English)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --line: #334155;
+    --text: #e2e8f0; --dim: #94a3b8; --accent: #38bdf8;
+    --green: #34d399; --amber: #fbbf24; --violet: #a78bfa; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 24px 80px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.7 -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--dim); margin-bottom: 28px; font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px 22px; margin-bottom: 22px;
+  }
+  h2 {
+    font-size: 17px; margin: 0 0 14px; color: var(--accent);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .time {
+    background: #0c4a6e; color: #bae6fd; font-size: 12px;
+    padding: 2px 9px; border-radius: 20px; font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .say { border-left: 3px solid var(--green); padding-left: 14px; margin: 12px 0; }
+  .say p { margin: 0 0 10px; }
+  .do { border-left: 3px solid var(--amber); padding-left: 14px; margin: 12px 0; color: #fde68a; }
+  .do:before { content: "ON SCREEN — "; font-size: 11px; font-weight: 700; letter-spacing: .6px; }
+  .say:before { content: "SAY"; font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--green); display: block; margin-bottom: 6px; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code {
+    background: #0b1220; border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 5px; font-size: 13px; color: #93c5fd;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .warn {
+    border: 1px solid #7f1d1d; background: #2a1414; color: #fecaca;
+    padding: 14px 16px; border-radius: 10px; margin-bottom: 22px; font-size: 14px;
+  }
+  .tip { color: var(--dim); font-size: 13px; font-style: italic; }
+  .k { color: var(--violet); font-weight: 600; }
+  .g { color: var(--green); font-weight: 600; }
+  .a { color: var(--amber); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Demo Video Script — Tower of Hanoi</h1>
+  <div class="sub">Target length 9:30 · Hard limit 8–10 minutes · Screen recording + live narration</div>
+
+  <div class="warn">
+    <strong>Hard rules:</strong> the video must be between 8 and 10 minutes — going under or over loses marks.
+    The five segments below are fixed by the assignment brief and must be delivered in this order.
+    Record at 1920×1080, keep the browser in fullscreen (F11), and check your microphone level before you start.
+  </div>
+
+  <div class="card">
+    <h2>Pre-flight checklist</h2>
+    <ul>
+      <li>Open <code>https://1518463190yu-cyber.github.io/tower-of-hanoi/</code> in Chrome and press <span class="k">F11</span>.</li>
+      <li>Confirm the interface is in <strong>English</strong> (the language toggle sits in the top-right corner).</li>
+      <li>Open <code>index.html</code> in VS Code in a second window — you will need it in Part 4.</li>
+      <li>Know these line numbers: <code>class Stack</code> at line 1172, <code>createPegs()</code> at 1186, <code>attemptMove()</code> at 1354, <code>generateOptimalSolution()</code> at 1724.</li>
+      <li>Silence notifications; close unrelated tabs; do one 10-second test recording.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Segment map</h2>
+    <table>
+      <tr><th>Time</th><th>Content</th><th>Weight</th></tr>
+      <tr><td>0:00 – 1:00</td><td>Project introduction and UI architecture</td><td>~150 words</td></tr>
+      <tr><td>1:00 – 4:00</td><td>Gameplay, LIFO rules, timer behaviour</td><td>~420 words</td></tr>
+      <tr><td>4:00 – 6:00</td><td>Step-by-step learning mode, recursion concept</td><td>~280 words</td></tr>
+      <tr><td>6:00 – 9:00</td><td>Code walkthrough: Stack ADT and recursive solver</td><td>~420 words</td></tr>
+      <tr><td>9:00 – 10:00</td><td>Technical challenges and reflection</td><td>~150 words</td></tr>
+    </table>
+  </div>
+
+  <!-- PART 1 -->
+  <div class="card">
+    <h2><span class="time">0:00 – 1:00</span> Part 1 — Introduction and UI architecture</h2>
+    <div class="do">Start on the start screen. Do not click anything yet.</div>
+    <div class="say">
+      <p>Hello, my name is <strong>[your name]</strong>, and this is my Tower of Hanoi — The 20-Minute Challenge.</p>
+      <p>The project is a browser game that also works as a teaching tool. It demonstrates three core ideas from the course: the <span class="v">stack</span> abstract data type with LIFO behaviour, <span class="g">recursion</span>, and <span class="a">exponential complexity</span>.</p>
+      <p>Everything is plain HTML, CSS and JavaScript in a single file — no framework, no build step — and it is deployed on GitHub Pages.</p>
+      <p>The architecture has three layers. The presentation layer renders the pegs and disks. The control layer holds the game state and validates moves. The data layer is three stack instances, one per peg. I keep a single gameState object as the source of truth, so the screen is always redrawn from the model rather than patched in place.</p>
+    </div>
+    <div class="do">Point at the layout: left game area (timer, pegs, controls), right sidebar (move log, hint, stack state, rules). Mention the responsive breakpoint at 900 pixels.</div>
+  </div>
+
+  <!-- PART 2 -->
+  <div class="card">
+    <h2><span class="time">1:00 – 4:00</span> Part 2 — Gameplay, stack rules, timer</h2>
+    <div class="do">Click “Start Challenge”. The timer starts at 20:00 immediately.</div>
+    <div class="say">
+      <p>The challenge is simple: move the whole tower from peg A to peg C in twenty minutes or less.</p>
+      <p>I will start with three disks. The minimum number of moves is seven.</p>
+    </div>
+    <div class="do">Click A, then C. Disk 1 moves. Then click A, then B.</div>
+    <div class="say">
+      <p>Each peg is a stack. I can only take the disk on top — that is the pop operation — and I can only place a disk on top of another one, which is push. That constraint is what makes the problem a stack problem rather than a sorting problem.</p>
+    </div>
+    <div class="do">Now attempt an illegal move: click peg B (which holds disk 2) then peg C (which holds disk 1).</div>
+    <div class="say">
+      <p>This move is rejected. Disk 2 cannot sit on disk 1, because a larger disk may never cover a smaller one. Notice that the move counter did not change — an invalid move never mutates state. The validation compares the result of peek on the source and peek on the destination before any pop or push happens.</p>
+    </div>
+    <div class="do">Complete the puzzle in the remaining legal moves. When the dialog appears, close it.</div>
+    <div class="say">
+      <p>Seven moves, exactly the theoretical minimum. The victory dialog reports my move count, the optimal count, and my efficiency as a percentage.</p>
+      <p>Now the timer. This is a hard requirement of the assignment: it never pauses. Watch it while I open a hint — still counting. While I restart the puzzle — still counting. While I switch from three to four disks — still counting. While I enter learning mode — still counting. The clock is an independent interval that is decoupled from every other feature, so no interaction can buy the player extra time.</p>
+    </div>
+    <div class="do">Demonstrate: open a hint, restart, change difficulty to 4, then back to 3. Keep the timer visible on screen throughout.</div>
+    <div class="say">
+      <p>There are warnings at five minutes and one minute, and when the clock reaches zero the board locks and a summary dialog appears.</p>
+      <p>Undo is also worth showing. It pops the move from the history and pushes the disk back onto its original peg, so the timer keeps running even though the board rewinds.</p>
+    </div>
+  </div>
+
+  <!-- PART 3 -->
+  <div class="card">
+    <h2><span class="time">4:00 – 6:00</span> Part 3 — Learning mode and recursion</h2>
+    <div class="do">Return to the start screen and choose “Enter Learning Mode”. The learning panel appears below the board.</div>
+    <div class="say">
+      <p>Learning mode removes the pressure of the clock and walks the player through the optimal solution one move at a time.</p>
+      <p>The sequence is generated by the classic recursive algorithm. To move n disks from A to C, I first move n minus one disks from A to the spare peg B, then move the largest disk from A to C, then move those n minus one disks from B to C. Each of those two sub-problems is the same problem with one fewer disk.</p>
+    </div>
+    <div class="do">Click “Next” three or four times, narrating each move; then click “Previous” once to show the board rewinds correctly.</div>
+    <div class="say">
+      <p>Every step is driven by the same move history the manual game uses, which is why Previous can rewind the board exactly — not just the counter.</p>
+      <p>The recursion terminates when n equals one, which is a single direct move. For three disks that gives seven moves; for four, fifteen; for five, thirty-one. In general the count doubles plus one at every level, which solves to two to the power of n, minus one.</p>
+      <p>That growth is the point of the timer: the puzzle is trivial at three disks and genuinely demanding at five, because the search space explodes while the optimal strategy stays simple.</p>
+    </div>
+    <div class="do">Click “Autoplay” for a few seconds to show the animated solution, then stop it.</div>
+  </div>
+
+  <!-- PART 4 -->
+  <div class="card">
+    <h2><span class="time">6:00 – 9:00</span> Part 4 — Code walkthrough</h2>
+    <div class="do">Switch to VS Code. Scroll to line 1172.</div>
+    <div class="say">
+      <p>This is the Stack class. It is a real abstract data type, not an array used informally.</p>
+    </div>
+    <div class="do">Read the methods on screen: push, pop, peek, isEmpty, size, getItems.</div>
+    <div class="say">
+      <p>Push appends to the internal array, pop removes and returns the last element, and peek returns the last element without removing it. All three are constant time, O of one, because they touch only the end of the array — no shifting, no scanning.</p>
+      <p>The important design decision is at line 1186: createPegs returns three Stack instances, one for each peg. The game never manipulates a raw array. Every read goes through peek or isEmpty, and every write goes through push or pop.</p>
+    </div>
+    <div class="do">Jump to attemptMove at line 1354.</div>
+    <div class="say">
+      <p>This is where the rules live. First, if the source peg is empty, reject. Second, read the top disk with peek. Third, read the destination top with peek and reject if the destination disk is smaller.</p>
+      <p>Only after all three checks pass do we pop from the source and push to the destination. The order matters: validating before mutating is what guarantees that a rejected move leaves the board untouched.</p>
+    </div>
+    <div class="do">Jump to generateOptimalSolution at line 1724.</div>
+    <div class="say">
+      <p>Here is the solver. The base case moves one disk directly. The recursive case solves n minus one disks onto the spare peg, moves the largest disk, then solves n minus one disks again from the spare to the target.</p>
+      <p>The recurrence is T of n equals two T of n minus one plus one, with T of one equal to one. That expands to two to the n minus one, which I prove by induction in the technical report — the inductive step uses exactly this decomposition.</p>
+    </div>
+    <div class="do">Scroll to startTimer at line 1525.</div>
+    <div class="say">
+      <p>Finally the timer. It is a single interval that decrements a counter every second and is never cleared by any gameplay action. The only two places it stops are leaving the game and reaching zero, which is what makes the twenty-minute rule enforceable.</p>
+    </div>
+  </div>
+
+  <!-- PART 5 -->
+  <div class="card">
+    <h2><span class="time">9:00 – 10:00</span> Part 5 — Challenges and reflection</h2>
+    <div class="do">Return to the game window.</div>
+    <div class="say">
+      <p>Three things were harder than expected.</p>
+      <p>First, state synchronisation. Hint, undo, restart and learning mode all mutate the same board, so I centralised every mutation in one function and redrew from the model — otherwise the sidebar and the board drifted apart.</p>
+      <p>Second, the timer had to survive every mode change. The fix was to keep it completely independent from the game logic instead of pausing and resuming it.</p>
+      <p>Third, rendering the disks. Absolute positioning plus a computed vertical offset per stack index was the only way to keep the stack visualisation honest when disks were added and removed.</p>
+      <p>If I extended this project, I would add persistent statistics and an iterative solver so the search space could be compared directly with the recursive one.</p>
+      <p>Thank you for watching.</p>
+    </div>
+    <div class="tip">Stop the recording, then trim the head and tail in any editor. Verify the final duration is between 8:00 and 10:00 before submitting.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1174,18 +1174,23 @@ class Stack {
         this.name = name;
         this.items = [];
     }
-    push(item) { this.items.push(item); }
-    pop() { return this.items.pop(); }
-    peek() { return this.items.length > 0 ? this.items[this.items.length - 1] : null; }
-    isEmpty() { return this.items.length === 0; }
-    size() { return this.items.length; }
-    getItems() { return [...this.items]; } // Copy
+    push(item) { this.items.push(item); }                  // O(1)
+    pop() { return this.items.pop(); }                     // O(1)
+    peek() { return this.items.length > 0 ? this.items[this.items.length - 1] : null; } // O(1)
+    isEmpty() { return this.items.length === 0; }          // O(1)
+    size() { return this.items.length; }                   // O(1)
+    getItems() { return [...this.items]; }                 // copy, bottom → top
+}
+
+// Each peg IS a Stack instance (LIFO). The game never touches raw arrays directly.
+function createPegs() {
+    return { A: new Stack('A'), B: new Stack('B'), C: new Stack('C') };
 }
 
 // ============== GAME STATE ==============
 let gameState = {
     difficulty: 3,
-    pegs: { A: [], B: [], C: [] },      // Each is an array, [bottom...top]
+    pegs: createPegs(),                 // Each peg is a Stack (LIFO), [bottom...top]
     moves: 0,
     hintsUsed: 0,
     moveHistory: [],                    // {from, to, disk}
@@ -1246,7 +1251,7 @@ function backToStart() {
 }
 
 function initPegs() {
-    gameState.pegs = { A: [], B: [], C: [] };
+    gameState.pegs = createPegs();
     for (let i = gameState.difficulty; i >= 1; i--) {
         gameState.pegs.A.push(i); // [n, n-1, ..., 1] — bottom first
     }
@@ -1282,7 +1287,7 @@ function renderPegs() {
         const pegEl = container.querySelector('.peg');
         // Clear existing disks
         container.querySelectorAll('.disk').forEach(d => d.remove());
-        const disks = gameState.pegs[pegName];
+        const disks = gameState.pegs[pegName].getItems();
         disks.forEach((diskSize, idx) => {
             const div = document.createElement('div');
             const pos = gameState.difficulty - 1 - idx; // bottom disk at pos 0
@@ -1326,7 +1331,7 @@ function onPegClick(pegName) {
     
     // First click: select source peg
     if (gameState.selectedPeg === null) {
-        if (gameState.pegs[pegName].length === 0) {
+        if (gameState.pegs[pegName].isEmpty()) {
             showToast(t('toast.sourceEmpty'), 'error');
             return;
         }
@@ -1351,22 +1356,23 @@ function attemptMove(from, to) {
     const toPeg = gameState.pegs[to];
     
     // Source check
-    if (fromPeg.length === 0) {
+    if (fromPeg.isEmpty()) {
         showToast(t('toast.sourceEmpty'), 'error');
         return;
     }
     
-    const topDisk = fromPeg[fromPeg.length - 1];
+    const topDisk = fromPeg.peek();
+    const destTop = toPeg.peek();
     
     // Destination check: LIFO rule - larger cannot go on smaller
-    if (toPeg.length > 0 && toPeg[toPeg.length - 1] < topDisk) {
-        showToast(t('toast.illegalMove', { d: topDisk, d2: toPeg[toPeg.length - 1] }), 'error');
+    if (destTop !== null && destTop < topDisk) {
+        showToast(t('toast.illegalMove', { d: topDisk, d2: destTop }), 'error');
         return;
     }
     
-    // Perform move (using Stack push/pop semantics internally)
-    fromPeg.pop(); // Stack.pop
-    toPeg.push(topDisk); // Stack.push
+    // Perform move through the Stack ADT — pop from source, push onto destination
+    fromPeg.pop();
+    toPeg.push(topDisk);
     
     gameState.moves++;
     gameState.moveHistory.push({ from, to, disk: topDisk });
@@ -1377,7 +1383,7 @@ function attemptMove(from, to) {
     updateUI();
     
     // Check win
-    if (gameState.pegs.C.length === gameState.difficulty) {
+    if (gameState.pegs.C.size() === gameState.difficulty) {
         onPuzzleComplete();
     }
 }
@@ -1414,7 +1420,7 @@ function showHint() {
         showToast(t('toast.learningAllSteps'), 'info');
         return;
     }
-    if (gameState.pegs.C.length === gameState.difficulty) {
+    if (gameState.pegs.C.size() === gameState.difficulty) {
         showToast(t('toast.alreadySolved'), 'success');
         return;
     }
@@ -1440,8 +1446,8 @@ function showHint() {
 }
 
 function getTopDiskSize(peg) {
-    const arr = gameState.pegs[peg];
-    return arr.length > 0 ? arr[arr.length - 1] : 0;
+    const top = gameState.pegs[peg].peek();
+    return top === null ? 0 : top;
 }
 
 function restartPuzzle() {
@@ -1592,7 +1598,7 @@ function enterLearningMode() {
     // Reset board for learning
     initPegs();
     // Build initial state for learning (reset pegs)
-    gameState.pegs = { A: [], B: [], C: [] };
+    gameState.pegs = createPegs();
     for (let i = gameState.difficulty; i >= 1; i--) gameState.pegs.A.push(i);
     gameState.moveHistory = [];
     gameState.moves = 0;
@@ -1684,7 +1690,7 @@ function toggleAutoplay() {
         if (gameState.learningStep >= gameState.learningSolution.length) {
             showToast(t('toast.resetToReplay'), 'warning');
             // Reset pegs
-            gameState.pegs = { A: [], B: [], C: [] };
+            gameState.pegs = createPegs();
             for (let i = gameState.difficulty; i >= 1; i--) gameState.pegs.A.push(i);
             gameState.learningStep = 0;
             gameState.moves = 0;
@@ -1760,8 +1766,8 @@ function updateSidebar() {
     // Stack state (ASCII visualization)
     const state = document.getElementById('stackStateDisplay');
     const lines = ['A', 'B', 'C'].map(peg => {
-        const disks = gameState.pegs[peg];
-        return t('state.peg', { peg }) + (disks.length === 0 ? t('state.empty') : disks.join(' → '));
+        const stack = gameState.pegs[peg];
+        return t('state.peg', { peg }) + (stack.isEmpty() ? t('state.empty') : stack.getItems().join(' → '));
     });
     state.innerHTML = lines.join('<br>');
 }
