@@ -1160,6 +1160,8 @@ function setLanguage(lang) {
     applyI18n();
     updateLangButtons();
     refreshDynamicText();
+    // Drop any visible toast so a message in the previous language never lingers
+    document.getElementById('toast')?.classList.remove('show');
 }
 
 function initLanguage() {
