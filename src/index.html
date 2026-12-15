@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Hanoi: The 20-Minute Challenge!</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ START SCREEN ============ -->
+<div class="start-screen" id="startScreen">
+    <div class="lang-switch on-start" id="langSwitchStart">
+        <button data-lang="en" onclick="setLanguage('en')">English</button>
+        <button data-lang="zh" onclick="setLanguage('zh')">中文</button>
+    </div>
+    <div class="start-content">
+        <h1 data-i18n="start.title">🏛️ Tower of Hanoi: The 20-Minute Challenge!</h1>
+        <p data-i18n-html="start.subtitle">A classic puzzle teaching Stacks (LIFO), Recursion, and Algorithm Complexity.<br>Complete puzzles within the continuous 20-minute countdown!</p>
+        
+        <div class="start-stats">
+            <div class="start-stat">
+                <div class="num">3</div>
+                <div class="desc" data-i18n="start.statLevels">Difficulty Levels</div>
+            </div>
+            <div class="start-stat">
+                <div class="num">20:00</div>
+                <div class="desc" data-i18n="start.statTime">Challenge Time</div>
+            </div>
+            <div class="start-stat">
+                <div class="num">2ⁿ - 1</div>
+                <div class="desc" data-i18n="start.statMoves">Minimal Moves</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem;" data-i18n="start.selectDiff">Select Starting Difficulty:</label>
+            <div class="difficulty-select" style="justify-content: center;">
+                <button class="diff-btn active" onclick="selectStartDiff(3)" data-i18n="start.diff3">3 Disks (7 moves)</button>
+                <button class="diff-btn" onclick="selectStartDiff(4)" data-i18n="start.diff4">4 Disks (15 moves)</button>
+                <button class="diff-btn" onclick="selectStartDiff(5)" data-i18n="start.diff5">5 Disks (31 moves)</button>
+            </div>
+        </div>
+        
+        <button class="btn btn-success" style="font-size: 1.2rem; padding: 0.8rem 2rem; margin-top: 1.5rem;" onclick="startChallenge()" data-i18n="start.startBtn">
+            🚀 Start Challenge!
+        </button>
+        
+        <div style="margin-top: 1.5rem;">
+            <button class="btn btn-secondary" onclick="enterLearningModeFromStart()" data-i18n="start.learnBtn">
+                📚 Enter Learning Mode (No Timer)
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<div id="mainContent" style="display: none;">
+    
+    <div class="lang-switch" id="langSwitchMain">
+        <button data-lang="en" onclick="setLanguage('en')">English</button>
+        <button data-lang="zh" onclick="setLanguage('zh')">中文</button>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1 data-i18n="header.title">🏛️ Tower of Hanoi Challenge</h1>
+        <p data-i18n="header.subtitle">Master Stacks • Recursion • Complexity Analysis</p>
+    </header>
+    
+    <div class="container">
+        
+        <!-- GAME AREA -->
+        <main class="game-area">
+            
+            <!-- Top Bar: Timer & Stats -->
+            <div class="top-bar">
+                <div class="timer-display timer-normal" id="timerDisplay">20:00</div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label" data-i18n="stats.moves">Moves</div>
+                        <div class="stat-value" id="moveCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label" data-i18n="stats.optimal">Optimal</div>
+                        <div class="stat-value" id="optimalMoves">7</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label" data-i18n="stats.hints">Hints Used</div>
+                        <div class="stat-value" id="hintsUsed">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label" data-i18n="stats.puzzles">Puzzles Done</div>
+                        <div class="stat-value" id="puzzlesDone">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Difficulty Selector -->
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <div class="difficulty-select" style="display: inline-flex;">
+                    <label data-i18n="diff.label">Difficulty:</label>
+                    <button class="diff-btn active" id="diffBtn3" onclick="setDifficulty(3)" data-i18n="diff.3">3 Disks</button>
+                    <button class="diff-btn" id="diffBtn4" onclick="setDifficulty(4)" data-i18n="diff.4">4 Disks</button>
+                    <button class="diff-btn" id="diffBtn5" onclick="setDifficulty(5)" data-i18n="diff.5">5 Disks</button>
+                </div>
+            </div>
+            
+            <!-- PEGS -->
+            <div class="pegs-container" id="pegsContainer">
+                <div class="peg-wrapper">
+                    <div class="peg-label source" data-i18n="peg.A">Peg A (Source)</div>
+                    <div class="disks-stack" id="stackA" data-peg="A">
+                        <div class="peg" data-peg="A"></div>
+                    </div>
+                </div>
+                <div class="peg-wrapper">
+                    <div class="peg-label spare" data-i18n="peg.B">Peg B (Spare)</div>
+                    <div class="disks-stack" id="stackB" data-peg="B">
+                        <div class="peg" data-peg="B"></div>
+                    </div>
+                </div>
+                <div class="peg-wrapper">
+                    <div class="peg-label target" data-i18n="peg.C">Peg C (Target)</div>
+                    <div class="disks-stack" id="stackC" data-peg="C">
+                        <div class="peg" data-peg="C"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Controls -->
+            <div class="controls">
+                <button class="btn btn-primary" onclick="undoMove()" id="undoBtn" data-i18n="ctrl.undo">↩️ Undo</button>
+                <button class="btn btn-warning" onclick="showHint()" id="hintBtn" data-i18n="ctrl.hint">💡 Hint</button>
+                <button class="btn btn-danger" onclick="restartPuzzle()" data-i18n="ctrl.restart">🔄 Restart</button>
+                <button class="btn btn-secondary" onclick="enterLearningMode()" id="learnBtn" data-i18n="ctrl.learn">📖 Learning Mode</button>
+                <button class="btn btn-secondary" onclick="backToStart()" data-i18n="ctrl.home">🏠 Home</button>
+            </div>
+            
+            <!-- Learning Mode Panel (hidden by default) -->
+            <div id="learningPanel" style="display: none; background: rgba(59,130,246,0.1); border: 1px solid var(--accent-blue); border-radius: 0.75rem; padding: 1rem; margin-top: 1rem;">
+                <h3 style="color: var(--accent-blue); margin-bottom: 0.75rem; text-align: center;" data-i18n="learn.title">📚 Step-by-Step Learning Mode</h3>
+                <p style="text-align: center; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;" data-i18n="learn.desc">
+                    Watch the optimal solution unfold! The timer continues running in the background.
+                </p>
+                <div class="learning-controls">
+                    <button class="btn btn-secondary" onclick="prevStep()" data-i18n="learn.prev">⏮️ Previous</button>
+                    <button class="btn btn-secondary" onclick="nextStep()" data-i18n="learn.next">⏭️ Next</button>
+                    <button class="btn btn-primary" onclick="toggleAutoplay()" id="autoplayBtn" data-i18n="learn.autoplay">▶️ Autoplay</button>
+                    <button class="btn btn-danger" onclick="exitLearningMode()" data-i18n="learn.exit">✖️ Exit</button>
+                </div>
+                <div class="step-info" id="stepInfo">Step 0 / 7 — Ready to begin!</div>
+            </div>
+            
+            <!-- Theory Box -->
+            <div class="theory-box" data-i18n-html="theory.box">
+                <strong>💡 Theory:</strong> Each peg is a <span class="formula">Stack</span> (LIFO). 
+                The minimal number of moves is <span class="formula">2ⁿ − 1</span>, where n = number of disks. 
+                Recursive formula: <span class="formula">T(n) = 2T(n−1) + 1</span>, with base case <span class="formula">T(1) = 1</span>.
+            </div>
+            
+        </main>
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            
+            <!-- Move History -->
+            <div class="sidebar-section">
+                <h3 data-i18n="side.log">📜 Move History Log</h3>
+                <div class="move-log" id="moveLog">
+                    <div style="color: var(--text-muted); font-style: italic; font-size: 0.8rem; text-align: center; padding: 1rem;" data-i18n="side.logEmpty">
+                        No moves yet. Click a peg to begin!
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hint Display -->
+            <div class="sidebar-section">
+                <h3 data-i18n="side.hint">💡 Hint / Next Move</h3>
+                <div id="hintDisplay" class="hint-empty" data-i18n="side.hintEmpty">
+                    Press "Hint" to see the optimal next move.
+                </div>
+            </div>
+            
+            <!-- Current State -->
+            <div class="sidebar-section">
+                <h3 data-i18n="side.state">📊 Current Stack State</h3>
+                <div style="font-size: 0.8rem; font-family: monospace; background: var(--bg-primary); padding: 0.75rem; border-radius: 0.5rem; line-height: 1.8;" id="stackStateDisplay">
+                    Loading...
+                </div>
+            </div>
+            
+            <!-- Rules -->
+            <div class="sidebar-section">
+                <h3 data-i18n="side.rules">📋 Rules</h3>
+                <ul style="font-size: 0.8rem; color: var(--text-secondary); padding-left: 1.2rem; line-height: 1.6;" data-i18n-html="side.rulesList">
+                    <li>Only move the <strong>top disk</strong> from a peg</li>
+                    <li>Only <strong>one disk</strong> at a time</li>
+                    <li><strong>Larger disks</strong> cannot go on <strong>smaller ones</strong></li>
+                    <li>Move all disks from <strong>Peg A</strong> to <strong>Peg C</strong></li>
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+    
+    <footer class="footer" data-i18n="footer.text">
+        Tower of Hanoi — Data Structures & Algorithms Assignment | Stacks • Recursion • Complexity
+    </footer>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+        <h2 id="modalTitle" data-i18n="modal.congrats">🎉 Congratulations!</h2>
+        <div id="modalBody">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="label" data-i18n="modal.yourMoves">Your Moves</div>
+                    <div class="value" id="modalMoves">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label" data-i18n="modal.optimalMoves">Optimal Moves</div>
+                    <div class="value" id="modalOptimal">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label" data-i18n="modal.efficiency">Efficiency</div>
+                    <div class="value" id="modalEfficiency">0%</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label" data-i18n="modal.puzzles">Puzzles Done</div>
+                    <div class="value" id="modalPuzzles">0</div>
+                </div>
+            </div>
+            <p id="modalMessage" style="text-align: center; color: var(--text-secondary); margin-bottom: 1rem;"></p>
+        </div>
+        <div class="modal-actions" id="modalActions">
+            <button class="btn btn-primary" onclick="closeModal()" data-i18n="modal.continue">Continue</button>
+        </div>
+    </div>
+</div>
+
+
+<script src="js/app.js"></script>
+
+</body>
+</html>

@@ -106,14 +106,22 @@ function solve(n, from, to, via) {
 
 ```
 tower-of-hanoi/
-├── index.html                              # The complete game (single file, zero deps)
+├── index.html                              # Deployed build (single file, zero deps)
+├── src/                                    # Same application split into source files
+│   ├── index.html                          #   HTML structure
+│   ├── css/styles.css                      #   All styles, responsive rules, animations
+│   └── js/app.js                           #   Stack ADT, game logic, timer, solver, i18n
 ├── docs/
-│   ├── Demo_Script.html                    # Styled presentation script (open in browser)
-│   ├── Demo_Script.docx                    # Presentation script (Word)
-│   ├── Tower_of_Hanoi_Technical_Report.pdf # Technical report
-│   └── Tower_of_Hanoi_Technical_Report.docx
+│   ├── Demo_Script_EN.html                 # Presentation script (open in browser)
+│   ├── Tower_of_Hanoi_Technical_Report.pdf # Technical report (10 pages)
+│   ├── Tower_of_Hanoi_Technical_Report.docx
+│   └── fig1..fig4 *.png                    # Report figures
 └── README.md
 ```
+
+`index.html` at the root is the self-contained build used by GitHub Pages. The `src/`
+folder contains the identical application split into separate HTML, CSS and JavaScript
+files for source-code review.
 
 ---
 
